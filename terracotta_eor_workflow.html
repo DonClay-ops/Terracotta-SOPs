@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terracotta EOR — Workflow Validation</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --terra: #C4654A;
+  --terra-deep: #9B3D26;
+  --terra-light: #E8A592;
+  --terra-glow: #F4D5CB;
+  --sand: #F5EDE4;
+  --sand-deep: #E8DDD0;
+  --ink: #2C1810;
+  --ink-soft: #5C4A3E;
+  --ink-muted: #9A8A7C;
+  --cream: #FFFBF7;
+  --white: #FFFFFF;
+  --sales: #E55039;
+  --sales-bg: #FFF0ED;
+  --kam: #2980B9;
+  --kam-bg: #EBF5FB;
+  --ops: #8E44AD;
+  --ops-bg: #F5EEF8;
+  --finance: #27AE60;
+  --finance-bg: #EAFAF1;
+  --multi: #D4A843;
+  --multi-bg: #FEF9EC;
+  --shadow-sm: 0 1px 3px rgba(44,24,16,0.06);
+  --shadow-md: 0 4px 20px rgba(44,24,16,0.08);
+  --shadow-lg: 0 12px 40px rgba(44,24,16,0.12);
+  --shadow-glow: 0 0 60px rgba(196,101,74,0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--sand);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  background: var(--ink);
+  padding: 56px 32px 48px;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(196,101,74,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--terra), var(--terra-light), var(--multi), var(--kam), var(--terra));
+}
+.hero-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(196,101,74,0.15);
+  border: 1px solid rgba(196,101,74,0.3);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--terra-light);
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+  animation: fadeDown 0.6s ease-out;
+}
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--terra); animation: pulse 2s infinite; }
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.15;
+  margin-bottom: 12px;
+  animation: fadeDown 0.6s ease-out 0.1s both;
+}
+.hero h1 em { font-style: italic; color: var(--terra-light); }
+.hero-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.6;
+  max-width: 600px;
+  animation: fadeDown 0.6s ease-out 0.2s both;
+}
+.hero-meta {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+  animation: fadeDown 0.6s ease-out 0.3s both;
+}
+.hero-meta span {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-meta span strong { color: rgba(255,255,255,0.6); font-weight: 500; }
+
+/* ── LEGEND ── */
+.legend-bar {
+  background: var(--cream);
+  border-bottom: 1px solid var(--sand-deep);
+  padding: 16px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.legend-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.legend-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-muted);
+}
+.legend-items { display: flex; gap: 14px; flex-wrap: wrap; }
+.legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--sand);
+  border-radius: 100px;
+  padding: 5px 12px 5px 8px;
+}
+.legend-chip .lc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── MAIN TRACK ── */
+.track {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+}
+
+/* ── PHASE CARD ── */
+.phase {
+  margin-bottom: 48px;
+  animation: fadeUp 0.5s ease-out both;
+}
+.phase:nth-child(1) { animation-delay: 0.1s; }
+.phase:nth-child(2) { animation-delay: 0.15s; }
+.phase:nth-child(3) { animation-delay: 0.2s; }
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.phase-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--white);
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: var(--shadow-md);
+}
+.phase-num::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 17px;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+.phase-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.phase-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ── STEP CARDS ── */
+.steps { display: flex; flex-direction: column; gap: 12px; padding-left: 22px; border-left: 2px solid var(--sand-deep); }
+
+.step {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--sand-deep);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+  cursor: default;
+  position: relative;
+}
+.step:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  border-color: transparent;
+}
+.step::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 26px;
+  width: 22px;
+  height: 2px;
+}
+.step-number {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+.step-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.step-detail {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.step-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.step-tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* ── DECISION ── */
+.decision-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 20px 24px;
+  border: 2px dashed;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+.decision-card::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 28px;
+  width: 22px;
+  height: 2px;
+}
+.decision-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.decision-q {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.decision-paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.path-yes, .path-no {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.path-yes {
+  background: #eafaf1;
+  border: 1px solid #b7e4c7;
+  color: #145a32;
+}
+.path-no {
+  background: #fef2f0;
+  border: 1px solid #f5c6bc;
+  color: #7b1d0e;
+}
+.path-label {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+/* ── HANDOFF ── */
+.handoff {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #f59e0b;
+  border-radius: 16px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+.handoff::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 50%;
+  width: 22px;
+  height: 2px;
+  background: #f59e0b;
+}
+.handoff-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.handoff-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #78350f;
+}
+.handoff-text strong { font-weight: 700; }
+
+/* ── MILESTONE ── */
+.milestone {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  border: 2px solid #27ae60;
+  border-radius: 16px;
+  padding: 20px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-md), 0 0 40px rgba(39,174,96,0.12);
+  margin: 8px 0;
+  position: relative;
+}
+.milestone::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 50%;
+  width: 22px;
+  height: 2px;
+  background: #27ae60;
+}
+.milestone-text {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #145a32;
+}
+
+/* ── CONNECTOR ── */
+.connector {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+.connector-line {
+  width: 2px;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--sand-deep), var(--terra-light));
+  border-radius: 2px;
+}
+
+/* ── COMPLIANCE GATE ── */
+.compliance-gate {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
+  border-radius: 0 10px 10px 0;
+  padding: 12px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #78350f;
+}
+.compliance-gate strong {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 3px;
+}
+
+/* ── END NODE ── */
+.end-node {
+  background: linear-gradient(135deg, var(--terra), var(--terra-deep));
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  margin-top: 24px;
+}
+.end-node h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.end-node p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.65);
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--ink);
+  padding: 40px 32px;
+  text-align: center;
+}
+.footer p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+.footer p strong { color: rgba(255,255,255,0.6); font-weight: 500; }
+
+/* Color modifiers */
+.c-sales { color: var(--sales); }
+.c-kam { color: var(--kam); }
+.c-ops { color: var(--ops); }
+.c-finance { color: var(--finance); }
+.c-multi { color: var(--multi); }
+.bg-sales { background: var(--sales); }
+.bg-kam { background: var(--kam); }
+.bg-ops { background: var(--ops); }
+.bg-finance { background: var(--finance); }
+.bg-multi { background: var(--multi); }
+.border-sales { border-color: var(--sales); }
+.border-kam { border-color: var(--kam); }
+.border-ops { border-color: var(--ops); }
+.border-finance { border-color: var(--finance); }
+.border-multi { border-color: var(--multi); }
+.line-sales::before { background: var(--sales); }
+.line-kam::before { background: var(--kam); }
+.line-ops::before { background: var(--ops); }
+.line-finance::before { background: var(--finance); }
+.line-multi::before { background: var(--multi); }
+.tag-sales { background: var(--sales-bg); color: var(--sales); }
+.tag-kam { background: var(--kam-bg); color: var(--kam); }
+.tag-ops { background: var(--ops-bg); color: var(--ops); }
+.tag-finance { background: var(--finance-bg); color: var(--finance); }
+.tag-multi { background: var(--multi-bg); color: var(--multi); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .hero { padding: 36px 20px 32px; }
+  .track { padding: 28px 16px 60px; }
+  .steps { padding-left: 16px; }
+  .decision-paths { grid-template-columns: 1fr; }
+  .step::before, .decision-card::before, .handoff::before, .milestone::before { left: -17px; width: 16px; }
+}
+
+@media print {
+  .legend-bar { position: relative; }
+  .step:hover { transform: none; box-shadow: var(--shadow-sm); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ HERO ══════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span> SOP Validation Document</div>
+    <h1>Employer of Record<br><em>End-to-End Workflow</em></h1>
+    <p class="hero-sub">A complete visual walkthrough of Terracotta Outsourcing's EOR lifecycle — from the first sales enquiry through to employee offboarding — for validation by the process owner.</p>
+    <div class="hero-meta">
+      <span><strong>Prepared for</strong> &nbsp;Shirin Khan, Head of EOR</span>
+      <span><strong>Prepared by</strong> &nbsp;Business Experts MEA</span>
+      <span><strong>Source</strong> &nbsp;Discovery session, 26 Mar 2026</span>
+      <span><strong>Phases</strong> &nbsp;9</span>
+      <span><strong>Steps</strong> &nbsp;28</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ LEGEND ══════ -->
+<div class="legend-bar">
+  <div class="legend-inner">
+    <span class="legend-label">Teams</span>
+    <div class="legend-items">
+      <span class="legend-chip"><span class="lc-dot" style="background:var(--sales)"></span> Sales</span>
+      <span class="legend-chip"><span class="lc-dot" style="background:var(--kam)"></span> Key Account Mgmt</span>
+      <span class="legend-chip"><span class="lc-dot" style="background:var(--ops)"></span> Operations</span>
+      <span class="legend-chip"><span class="lc-dot" style="background:var(--finance)"></span> Finance</span>
+      <span class="legend-chip"><span class="lc-dot" style="background:var(--multi)"></span> Multi-Team</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MAIN TRACK ══════ -->
+<div class="track">
+
+  <!-- ──────────────────────────────────────────── PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-sales">1</div>
+      <div>
+        <div class="phase-title">Sales Intake & Proposal</div>
+        <div class="phase-owner c-sales">● Sales Team</div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-sales">
+        <div class="step-number c-sales">Step 01</div>
+        <div class="step-title">Capture Sales Enquiry</div>
+        <div class="step-detail">The Sales team records the incoming lead in the system. This is the formal starting point of the entire EOR lifecycle.</div>
+        <div class="step-tags"><span class="step-tag tag-sales">Sales</span></div>
+      </div>
+
+      <div class="step line-sales">
+        <div class="step-number c-sales">Step 02</div>
+        <div class="step-title">Advance to Proposal Stage — Client Discussions</div>
+        <div class="step-detail">The enquiry moves to proposal status. The Sales team conducts discussions with the prospective client to understand: number of employees, roles, compensation expectations, and deployment timeline.</div>
+        <div class="step-tags"><span class="step-tag tag-sales">Sales</span></div>
+      </div>
+
+      <div class="step line-sales">
+        <div class="step-number c-sales">Step 03</div>
+        <div class="step-title">Obtain Client Acceptance of Proposal</div>
+        <div class="step-detail">The client formally accepts the proposal. This acceptance is the trigger to move into the contracting phase.</div>
+        <div class="step-tags"><span class="step-tag tag-sales">Sales</span></div>
+      </div>
+
+      <div class="decision-card border-sales line-sales">
+        <div class="decision-icon tag-sales">◆ Decision Gate</div>
+        <div class="decision-q">Does the client accept the proposal?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Proposal accepted — move to contracting phase</div>
+          <div class="path-no"><div class="path-label">✗ No</div>Revise proposal based on feedback and resubmit until agreed</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-ops">2</div>
+      <div>
+        <div class="phase-title">Contracting — Frame Agreement</div>
+        <div class="phase-owner"><span class="c-sales">● Sales</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-ops">● Operations</span></div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 04</div>
+        <div class="step-title">Create the Frame Agreement</div>
+        <div class="step-detail">A master contract (Frame Agreement) is drafted between Terracotta and the client. This document defines the overall commercial relationship, the service to be delivered, and the overarching terms and conditions.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 05</div>
+        <div class="step-title">Define the Scope of Service</div>
+        <div class="step-detail">The Frame Agreement specifies the exact service to be delivered. For EOR engagements this includes: the number of employees to be deployed, service fees, billing frequency, and any special conditions agreed with the client.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span><span class="step-tag tag-sales">Sales</span></div>
+      </div>
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 06</div>
+        <div class="step-title">Execute & File the Signed Agreement</div>
+        <div class="step-detail">Both parties sign the Frame Agreement. Execution of this agreement triggers the formal handover from the Sales Team to the Key Account Management (KAM) team for all subsequent onboarding activities.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span><span class="step-tag tag-sales">Sales</span></div>
+      </div>
+
+      <div class="decision-card border-ops line-ops">
+        <div class="decision-icon tag-ops">◆ Decision Gate</div>
+        <div class="decision-q">Do both parties sign the Frame Agreement?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Agreement executed — trigger handoff to KAM team</div>
+          <div class="path-no"><div class="path-label">✗ No</div>Terms renegotiated and amended until both parties agree</div>
+        </div>
+      </div>
+
+      <div class="handoff">
+        <div class="handoff-icon">🔄</div>
+        <div class="handoff-text"><strong>Formal Handoff:</strong> Sales Team → Key Account Management (KAM) team. All subsequent onboarding and lifecycle activities are now owned by KAM.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-kam">3</div>
+      <div>
+        <div class="phase-title">Customer Onboarding — KYC</div>
+        <div class="phase-owner c-kam">● Key Account Management</div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 07</div>
+        <div class="step-title">Collect Client KYC Documentation</div>
+        <div class="step-detail">KAM requests and collects mandatory Know Your Customer documents: trade licence, Memorandum of Association, authorised signatory identification, and any other compliance documents required under UAE regulatory standards.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 08</div>
+        <div class="step-title">Verify & Confirm Document Completeness</div>
+        <div class="step-detail">All received documents are reviewed for completeness and validity. The KAM team confirms sign-off on the customer onboarding prerequisites before proceeding. No employee onboarding activity may commence until this step is completed.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="decision-card border-kam line-kam">
+        <div class="decision-icon tag-kam">◆ Decision Gate</div>
+        <div class="decision-q">Are all KYC documents complete and verified?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Sign-off confirmed — employee onboarding can proceed</div>
+          <div class="path-no"><div class="path-label">✗ No</div>KAM chases client for outstanding documents</div>
+        </div>
+      </div>
+
+      <div class="compliance-gate">
+        <strong>⚠ Compliance Hard Stop</strong>
+        Employee onboarding cannot begin until all client KYC documentation has been received and verified by the KAM team. This is a non-negotiable compliance gate.
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 4 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-kam">4</div>
+      <div>
+        <div class="phase-title">Employee Data Collection & Service Contract</div>
+        <div class="phase-owner"><span class="c-kam">● KAM</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-ops">● Operations</span></div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 09</div>
+        <div class="step-title">Receive Employee Information from Client</div>
+        <div class="step-detail">The client provides detailed information about the specific employee(s) to be onboarded under the EOR arrangement.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 10</div>
+        <div class="step-title">Capture Employment Terms</div>
+        <div class="step-detail">The following information is recorded: full name and personal details; salary and allowance structure; contract start and end date; contract duration (aligned to intended visa validity); job title and role description; any additional compensation or benefits agreed.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 11</div>
+        <div class="step-title">Draft Employee-Specific Service Contract</div>
+        <div class="step-detail">The Operations team uses the captured employment data to produce a unique, individual service contract for this employee. This is a separate document from the Frame Agreement and captures the exact terms of deployment.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 12</div>
+        <div class="step-title">Obtain Client Sign-Off on Service Contract</div>
+        <div class="step-detail">The drafted service contract is sent to the client for review and signature. Client sign-off on this document is the formal trigger to begin the employee onboarding process. No onboarding activity may commence prior to this approval.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="decision-card border-ops line-ops">
+        <div class="decision-icon tag-ops">◆ Decision Gate</div>
+        <div class="decision-q">Does the client sign off on the service contract?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Contract signed — trigger employee onboarding</div>
+          <div class="path-no"><div class="path-label">✗ No</div>Contract revised based on client feedback and resubmitted</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 5 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-kam">5</div>
+      <div>
+        <div class="phase-title">Employee Onboarding — Employment Agreement</div>
+        <div class="phase-owner c-kam">● Key Account Management</div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 13</div>
+        <div class="step-title">Issue Employment Agreement to Employee</div>
+        <div class="step-detail">Immediately following client sign-off on the service contract, Terracotta extends a formal employment agreement to the employee. This establishes the legal employment relationship between Terracotta (as Employer of Record) and the individual.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 14</div>
+        <div class="step-title">Receive Employee Acceptance</div>
+        <div class="step-detail">The employee reviews and accepts the employment agreement. This acceptance is recorded and forms part of the employee's permanent HR file. The process does not advance to visa application until acceptance is confirmed.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="decision-card border-kam line-kam">
+        <div class="decision-icon tag-kam">◆ Decision Gate</div>
+        <div class="decision-q">Does the employee accept the employment agreement?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Acceptance recorded — initiate visa processing</div>
+          <div class="path-no"><div class="path-label">✗ No</div>KAM discusses concerns with employee and amends terms if needed</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 6 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-multi">6</div>
+      <div>
+        <div class="phase-title">UAE Visa Processing (12–15 Steps)</div>
+        <div class="phase-owner"><span class="c-kam">● KAM</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-ops">● Operations</span></div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-multi">
+        <div class="step-number c-multi">Step 15</div>
+        <div class="step-title">Initiate Visa Application Process</div>
+        <div class="step-detail">Following employee acceptance of the employment agreement, the KAM and Operations teams jointly commence the UAE visa application process.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="step line-multi">
+        <div class="step-number c-multi">Step 16</div>
+        <div class="step-title">Ministry of Labour (MoL) Contract Created & Submitted</div>
+        <div class="step-detail">A MoL employment contract is drafted and submitted. This is the first of the 12–15 sequential steps in the UAE government visa process, handled entirely by Terracotta on behalf of the employee.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="step line-multi">
+        <div class="step-number c-multi">Step 17</div>
+        <div class="step-title">Execute Full Visa Process</div>
+        <div class="step-detail">Terracotta manages the complete end-to-end visa workflow: MoL contract approval → medical fitness exam → Emirates ID application → entry permit issuance → status change (if applicable) → residence visa stamping and issuance. Each step must be completed in sequence.</div>
+        <div class="step-tags"><span class="step-tag tag-multi">Multi-Team</span></div>
+      </div>
+
+      <div class="step line-multi">
+        <div class="step-number c-multi">Step 18</div>
+        <div class="step-title">Confirm Visa Issuance & Mark Employee as Onboarded</div>
+        <div class="step-detail">Upon successful issuance of the UAE residence visa, the employee is officially considered onboarded. The KAM team updates the employee record accordingly, and the employee's file is transferred to the active lifecycle management stage.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="decision-card border-multi line-multi">
+        <div class="decision-icon tag-multi">◆ Decision Gate</div>
+        <div class="decision-q">Has the UAE residence visa been officially issued?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Employee is officially onboarded!</div>
+          <div class="path-no"><div class="path-label">✗ No</div>Operations resolves any rejections or queries with UAE government</div>
+        </div>
+      </div>
+
+      <div class="compliance-gate">
+        <strong>⏱ Timeline Note</strong>
+        The visa process consists of 12–15 discrete steps. Timelines are subject to UAE government processing. Contract duration aligns with the visa validity issued — typically 6 months, 1 year, or up to 2 years.
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-text">✓ Employee is Officially Onboarded</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 7 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-finance">7</div>
+      <div>
+        <div class="phase-title">Payroll Processing</div>
+        <div class="phase-owner c-finance">● Finance Team</div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-finance">
+        <div class="step-number c-finance">Step 19</div>
+        <div class="step-title">Run Monthly Payroll</div>
+        <div class="step-detail">Once the employee has been officially onboarded (visa issued), the Finance team processes payroll for that employee. This includes salary, allowances, and any other agreed compensation elements.</div>
+        <div class="step-tags"><span class="step-tag tag-finance">Finance</span></div>
+      </div>
+
+      <div class="step line-finance">
+        <div class="step-number c-finance">Step 20</div>
+        <div class="step-title">Invoice the Client</div>
+        <div class="step-detail">The Finance team generates the corresponding client invoice covering the employee's payroll cost plus Terracotta's service fee. Invoicing follows the billing cycle agreed in the Frame Agreement.</div>
+        <div class="step-tags"><span class="step-tag tag-finance">Finance</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 8 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-kam">8</div>
+      <div>
+        <div class="phase-title">Ongoing Employee Lifecycle Management</div>
+        <div class="phase-owner"><span class="c-kam">● KAM</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-finance">● Finance</span></div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 21</div>
+        <div class="step-title">Manage Ongoing Employee Requests</div>
+        <div class="step-detail">The employee has access to a dedicated account manager for the duration of the contract. KAM handles day-to-day lifecycle needs: general HR queries, salary certificates, employment letters, NOC letters, HR policy guidance, payroll queries or disputes, and contract renewal notifications.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 22</div>
+        <div class="step-title">Contract Renewal (If Applicable)</div>
+        <div class="step-detail">If the client wishes to extend the employee's engagement beyond the initial contract duration, the renewal process mirrors Phases 4–6: updated service contract, updated employment agreement, and visa renewal/extension.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 23</div>
+        <div class="step-title">Monitor Compliance & Documentation</div>
+        <div class="step-detail">The KAM team ensures all employee documentation (visa, Emirates ID, medical insurance) remains valid for the duration of the contract. Expiry alerts are tracked and renewal actions are initiated proactively.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 24</div>
+        <div class="step-title">Receive Offboarding Notification from Client</div>
+        <div class="step-detail">The client formally notifies Terracotta that either (a) the employee's contract is reaching its natural end date, or (b) the client wishes to terminate the engagement early. This notification is the trigger for the offboarding process.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="decision-card border-kam line-kam">
+        <div class="decision-icon tag-kam">◆ Decision Gate</div>
+        <div class="decision-q">Has the client issued an offboarding notification?</div>
+        <div class="decision-paths">
+          <div class="path-yes"><div class="path-label">✓ Yes</div>Begin offboarding process</div>
+          <div class="path-no"><div class="path-label">↻ No</div>Employee remains in active lifecycle management — loop continues</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ──────────────────────────────────────────── PHASE 9 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num bg-terra" style="background:var(--terra)">9</div>
+      <div>
+        <div class="phase-title">Employee Offboarding</div>
+        <div class="phase-owner"><span class="c-kam">● KAM</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-ops">● Operations</span>&nbsp;&nbsp;+&nbsp;&nbsp;<span class="c-finance">● Finance</span></div>
+      </div>
+    </div>
+    <div class="steps">
+
+      <div class="step line-kam">
+        <div class="step-number c-kam">Step 25</div>
+        <div class="step-title">Initiate Offboarding — Notify Employee</div>
+        <div class="step-detail">KAM formally opens the offboarding workflow. The employee is notified in accordance with employment agreement terms (notice period). Internal checklist is activated across all teams.</div>
+        <div class="step-tags"><span class="step-tag tag-kam">KAM</span></div>
+      </div>
+
+      <div class="step line-ops">
+        <div class="step-number c-ops">Step 26</div>
+        <div class="step-title">File UAE Residence Visa Cancellation</div>
+        <div class="step-detail">The Operations team files for cancellation of the employee's UAE residence visa with the relevant immigration authorities. This must be completed within the legally required timeframe following the last working day.</div>
+        <div class="step-tags"><span class="step-tag tag-ops">Operations</span></div>
+      </div>
+
+      <div class="step line-finance">
+        <div class="step-number c-finance">Step 27</div>
+        <div class="step-title">Calculate & Pay End-of-Service Gratuity</div>
+        <div class="step-detail">The Finance team calculates the employee's end-of-service gratuity entitlement in accordance with UAE Labour Law (based on years of service and salary). The gratuity is processed and paid to the employee.</div>
+        <div class="step-tags"><span class="step-tag tag-finance">Finance</span></div>
+      </div>
+
+      <div class="step line-finance">
+        <div class="step-number c-finance">Step 28</div>
+        <div class="step-title">Close Employee File & Issue Final Invoice</div>
+        <div class="step-detail">All employee documentation is archived. The Finance team processes the final invoice to the client (covering last-month payroll, any outstanding amounts, and gratuity recovery if applicable). The employee file is formally closed in the system.</div>
+        <div class="step-tags"><span class="step-tag tag-finance">Finance</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── END NODE ── -->
+  <div class="end-node">
+    <h3>EOR Lifecycle Complete</h3>
+    <p>All 9 phases and 28 steps have been covered — from the initial sales enquiry through to employee file closure.</p>
+  </div>
+
+</div>
+
+<!-- ══════ FOOTER ══════ -->
+<div class="footer">
+  <p><strong>Validation Request</strong> — This workflow was produced from the discovery session held on 26 March 2026 between Business Experts MEA and Terracotta Outsourcing. It reflects the process as described by Shirin Khan. Please review each phase and confirm whether the steps, ownership, and decision gates accurately represent the current EOR process.<br><br>Document No. TC-SOP-EOR-001 · Version 1.0 · March 2026</p>
+</div>
+
+<!-- ── Scroll-triggered animations ── -->
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.step, .decision-card, .handoff, .milestone, .compliance-gate').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(16px)';
+  el.style.transition = 'opacity 0.45s ease-out, transform 0.45s ease-out';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
